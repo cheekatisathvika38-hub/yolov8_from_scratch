@@ -190,12 +190,12 @@ class Detect_module(nn.Module):
 
   # Detect headmodule
 class Headmodule(nn.Module):
-  def __init__(self):
+  def __init__(self,nc=4,reg_max=16):
     super(). __init__()
-    self.detect_p2=Detect_module(32,nc=4,reg_max=16)
-    self.detect_p3=Detect_module(64,nc=4,reg_max=16)
-    self.detect_p4=Detect_module(128,nc=4,reg_max=16)
-    self.detect_p5=Detect_module(256,nc=4,reg_max=16)
+    self.detect_p2=Detect_module(32,nc=nc,reg_max=reg_max)
+    self.detect_p3=Detect_module(64,nc=nc,reg_max=reg_max)
+    self.detect_p4=Detect_module(128,nc=nc,reg_max=reg_max)
+    self.detect_p5=Detect_module(256,nc=nc,reg_max=reg_max)
   def forward(self,x_list):
     p2,p3,p4,p5=x_list
     cls_p2,box_p2=self.detect_p2(p2)
@@ -211,12 +211,12 @@ class Headmodule(nn.Module):
 
 
 class YOLOv8(nn.Module):
-  def __init__(self):
+  def __init__(self,nc,reg_max=16):
     super(). __init__()
     self.backbone=Backbone()
     self.fpn=FPNNeck()
     self.pan=PANNeck()
-    self.head=Headmodule()
+    self.head=Headmodule(nc=nc,reg_max=reg_max)
   def forward(self,x):
     x3,x5,x7,x10=self.backbone(x)
     p2,p3,p4,p5=self.fpn(x3,x5,x7,x10)
